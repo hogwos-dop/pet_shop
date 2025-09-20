@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}">Главная</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'products:product_list_by_category' product.category.slug %}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-6">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="img-fluid rounded shadow" alt="{{ product.name }}">
+            {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center rounded shadow" style="height: 400px;">
+                    <i class="bi bi-image text-secondary" style="font-size: 5rem;"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-6">
+            <h1>{{ product.name }}</h1>
+            <p class="text-muted">
+                <i class="bi bi-tag"></i> Категория: {{ product.category.name }}
+            </p>
+            
+            <h3 class="text-primary">{{ product.price }} руб.</h3>
+            
+            <div class="mt-4">
+                {% if product.stock > 0 %}
+                    <p class="text-success">
+                        <i class="bi bi-check-circle"></i> В наличии: {{ product.stock }} шт.
+                    </p>
+                {% else %}
+                    <p class="text-danger">
+                        <i class="bi bi-x-circle"></i> Нет в наличии
+                    </p>
+                {% endif %}
+            </div>
+            
+            {% if user.is_authenticated and product.stock > 0 %}
+                <form action="{% url 'cart:cart_add' product.id %}" method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <label for="quantity" class="form-label">Количество:</label>
+                        </div>
+                        <div class="col-auto">
+                            <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width: 80px;">
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-cart-plus"></i> Добавить в корзину
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            {% elif not user.is_authenticated %}
+                <div class="alert alert-info mt-4">
+                    <i class="bi bi-info-circle"></i> <a href="{% url 'login' %}" class="alert-link">Войдите</a>, чтобы добавить товар в корзину.
+                </div>
+            {% else %}
+                <div class="alert alert-warning mt-4">
+                    <i class="bi bi-exclamation-triangle"></i> Товар временно отсутствует на складе.
+                </div>
+            {% endif %}
+            
+            <div class="mt-4">
+                <a href="{% url 'products:product_list_by_category' product.category.slug %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Вернуться к категории
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h3 class="mb-0"><i class="bi bi-info-circle"></i> Описание товара</h3>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ product.description }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

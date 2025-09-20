@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Мои заказы{% endblock %}
+
+{% block content %}
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'products:product_list' %}">Главная</a></li>
+            <li class="breadcrumb-item active">Мои заказы</li>
+        </ol>
+    </nav>
+
+    <h1>Мои заказы</h1>
+    
+    {% if orders %}
+        <div class="list-group">
+            {% for order in orders %}
+                {% if order.id %}
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">Заказ #{{ order.id }}</h5>
+                        <small>{{ order.created_at }}</small>
+                    </div>
+                    <p class="mb-1">
+                        <strong>Статус:</strong> 
+                        <span class="badge {% if order.status == 'delivered' %}bg-success{% elif order.status == 'cancelled' %}bg-danger{% else %}bg-warning{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                        <br>
+                        <strong>Оплата:</strong> 
+                        <span class="badge {% if order.paid %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if order.paid %}Оплачено{% else %}Не оплачено{% endif %}
+                        </span>
+                        <br>
+                        <strong>Сумма:</strong> {{ order.get_total_cost }} руб.<br>
+                        <strong>Адрес:</strong> {{ order.address }}, {{ order.city }}
+                    </p>
+                    <div class="mt-2">
+                        <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-sm btn-primary">Подробнее</a>
+                        {% if order.status != 'cancelled' %}
+                            <form action="{% url 'orders:cancel_order' order.id %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Отменить</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> У вас пока нет заказов.
+        </div>
+    {% endif %}
+    
+    <a href="{% url 'products:product_list' %}" class="btn btn-primary mt-3">
+        <i class="bi bi-arrow-left"></i> Вернуться к покупкам
+    </a>
+{% endblock %}
